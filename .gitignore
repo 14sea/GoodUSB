@@ -1,0 +1,16 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Local Python env
+.venv/
+
+# Arm toolchain (large; install locally per README "Toolchain")
+toolchain/
+
+# Upstream MicroPython tree (1.6 GB, its own git repo). Cloned separately;
+# this repo tracks only the board overlay under boards/. See README.
+firmware-src/
+
+# Local board backups
+board-backup/

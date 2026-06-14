@@ -1,0 +1,22 @@
+{
+    "deploy": [
+        "../PYBV10/deploy.md"
+    ],
+    "docs": "",
+    "features": [
+        "USB FS",
+        "RTC",
+        "Internal flash FS",
+        "PB3 user button",
+        "PB4 onboard RGB LED data"
+    ],
+    "images": [],
+    "mcu": "stm32f411",
+    "product": "YD STM32F411CEU6 board with 8MHz crystal, PB3 user button, PB4 RGB LED data.",
+    "thumbnail": "",
+    "url": "",
+    "variants": {
+        "default": "Internal flash filesystem, 8MHz HSE"
+    },
+    "vendor": "YD"
+}
