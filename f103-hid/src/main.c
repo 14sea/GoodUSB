@@ -192,9 +192,14 @@ static void send_report(uint8_t modifier, uint8_t keycode)
 {
 	uint8_t report[8] = {modifier, 0, keycode, 0, 0, 0, 0, 0};
 
-	usbd_ep_write_packet(usbd_dev, 0x81, report, sizeof(report));
-	/* Let the host poll for it (bInterval = 10 ms). */
-	for (int i = 0; i < 200; i++) {
+	/* Retry the write until the endpoint buffer accepts it (returns len),
+	 * then wait ~2 poll intervals (bInterval = 10 ms) for the host to
+	 * collect it.  ~25 ms per report instead of the old 200 ms -- that
+	 * 400 ms/char was the whole reason typing crawled. */
+	while (usbd_ep_write_packet(usbd_dev, 0x81, report, sizeof(report)) == 0) {
+		usbd_poll(usbd_dev);
+	}
+	for (int i = 0; i < 25; i++) {
 		usbd_poll(usbd_dev);
 		delay_ms(1);
 	}
@@ -271,6 +276,7 @@ int main(void)
 
 	uint32_t tick = 0;
 	bool prev_pressed = false;
+	bool greeted = false;
 
 	while (1) {
 		usbd_poll(usbd_dev);
@@ -280,6 +286,17 @@ int main(void)
 		if (++tick >= period) {
 			tick = 0;
 			gpio_toggle(LED_PORT, LED_PIN);
+		}
+
+		/* Type once, automatically, as soon as the host configures us --
+		 * so a bare power-up or NRST press is a complete self-test with no
+		 * jumper wire.  The short settle lets the host finish binding its
+		 * keyboard driver before the first report, or it gets dropped. */
+		if (configured && !greeted) {
+			delay_ms(700);
+			send_report(0, 0);	/* throwaway: absorbs the dropped first report */
+			type_text("Hello World!\n");
+			greeted = true;
 		}
 
 		bool pressed = (gpio_get(BTN_PORT, BTN_PIN) == 0);
