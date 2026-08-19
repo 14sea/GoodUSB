@@ -19,3 +19,9 @@ board-backup/
 # The hand-written notes in doc/*.md ARE tracked.
 doc/*
 !doc/*.md
+
+# libopencm3 checkout + build outputs for the F103 HID firmware.
+# Clone with: git clone --depth 1 https://github.com/libopencm3/libopencm3 f103-hid/libopencm3
+f103-hid/libopencm3/
+f103-hid/*.elf
+f103-hid/*.bin

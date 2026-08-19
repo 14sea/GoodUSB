@@ -72,6 +72,31 @@ Parent      : USB\VID_05E3&PID_0610   (Genesys Logic 外接 hub)
 **因此 code 43 完全能被「沒有 USB 韌體」解釋，尚未證明 R10 是元凶。**
 要隔離出 R10 的影響，必須先燒進真正的 USB 韌體再看列舉結果。
 
+### 實測結論：10K 上拉並沒有擋住列舉
+
+燒入 `f103-hid/` 的 USB HID 鍵盤韌體後（2026-08-19），Windows 端：
+
+```
+Status     : OK          ← 無 problem code
+InstanceId : USB\VID_1209&PID_0001\F103C6-TEST
+```
+
+序號字串 `F103C6-TEST` 被讀出，代表 descriptor 全套交握完成。Linux 端也註冊成
+完整鍵盤：
+
+```
+N: Name="GoodUSB F103 HID Keyboard"
+U: Uniq=F103C6-TEST
+H: Handlers=sysrq kbd event0
+```
+
+**所以這片板子不必動烙鐵就能當 USB HID 用。** 先前的 code 43 純粹是沒有 USB
+韌體造成的。
+
+R10 = 10K 仍然違反 USB 規格，屬於已知的邊際設計，若日後遇到偶發列舉失敗、
+換線換孔就好壞不定，第一個該懷疑的就是它，屆時再疊焊 1.8K。但在目前的配置下
+它沒有造成問題，不需要預防性動手。
+
 另注意：F103 的出廠 ROM bootloader **只有 USART，沒有 USB DFU**（那是 F4 才有）。
 所以在燒進自己的 USB 韌體之前，Micro-USB 口不可能拿來燒錄。
 
@@ -160,8 +185,9 @@ PC13 接 LED2（680R）、NRST 按鍵 SW1（10K 上拉 + 104 電容）。
 
 - 出廠韌體是 PC13 閃爍 demo（1228 bytes），已完整備份為
   `F103C6-flash-backup-orig.bin`（32 KiB 全區）。
-- 目前燒的是隨附資料的 `Project.hex` 轉出的 `F103-blink-demo.bin`（1216 bytes），
-  抹除 + 燒錄 + 校驗全數通過（`Verification OK`）。
+- 隨附資料的 `Project.hex` 轉出的 `F103-blink-demo.bin`（1216 bytes）已驗證可燒錄
+  （抹除 + 燒錄 + 校驗全數通過）。
+- 板上目前跑的是 `f103-hid/` 的 USB HID 鍵盤韌體（6876 B，佔 32 KB 的 21%）。
 
 還原出廠韌體：
 
