@@ -14,3 +14,8 @@ firmware-src/
 
 # Local board backups
 board-backup/
+
+# Vendor doc dumps for the F103 board (15 MB zip, flash images).
+# The hand-written notes in doc/*.md ARE tracked.
+doc/*
+!doc/*.md
